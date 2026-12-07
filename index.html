@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FT One · Inventário</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+/* VOICE: FT One customer area, calm and managerial (comfortable → standard density).
+   IDEA: the FT One shell from the product foundation: navy chrome, cold application surface, white containers.
+   PICTURE: clickable KPI cards and the equipment register itself.
+   COLOUR and TYPE: navy #0E1B33/#071221, blue-700 for function, cyan only for focus/selection, gradient only on the active nav item; Inter 400/600/650.
+   LAYOUT: top bar + sidebar 268px + content max 1120px; sidebar becomes an overlay under 900px. */
+:root{color-scheme:light dark;
+--app:light-dark(#F3F7FC,#071221);--surf:light-dark(#FFFFFF,#0E1B33);--surf2:light-dark(#F8FAFC,#132341);
+--ink:light-dark(#10203A,#E8EDF3);--ink2:light-dark(#61708A,#95A2B1);--line:light-dark(#D8E0EA,#263C58);--line2:light-dark(#C5CFDA,#38506D);
+--link:light-dark(#00679A,#84CCFF);--blue:light-dark(#1478B5,#4BAEF0);--focus:#00ABFF;
+--ok:light-dark(#168653,#6CD49A);--okbg:light-dark(#EFFBF5,#07452A);--warn:light-dark(#996306,#F6C654);--warnbg:light-dark(#FFF8E8,#352100);
+--err:light-dark(#D53D32,#F58D83);--errbg:light-dark(#FFF3F2,#470D09);--infobg:light-dark(#EFF8FF,#052C45);
+--sh1:0 2px 4px rgba(14,27,51,.10),0 10px 24px -2px rgba(14,27,51,.14);--sh2:0 3px 7px -1px rgba(14,27,51,.14),0 16px 38px -4px rgba(14,27,51,.20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--app);color:var(--ink);font:15px/23px Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:650;margin:0;text-wrap:balance}
+button,select,input{font:inherit;color:inherit}
+a{color:var(--link)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:100;height:72px;background:#071221;color:#fff;display:flex;align-items:center;gap:16px;padding:0 20px}
+.logo{display:flex;align-items:center;gap:12px}
+.mark{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font:650 14px Inter;color:#fff;background:linear-gradient(135deg,#00ABFF,#D96FED)}
+.logo b{display:block;font-weight:650;font-size:16px;line-height:20px}.logo small{display:block;font-size:13px;color:#BCC6D2;line-height:18px}
+.menu{display:none;background:none;border:0;color:#fff;width:40px;height:40px;border-radius:8px;font-size:22px;cursor:pointer}
+.user{margin-left:auto;display:flex;align-items:center;gap:16px;font-size:15px;color:#E8EDF3}
+.sair{display:flex;align-items:center;gap:8px;background:#fff;color:#D53D32;border:1px solid #fff;border-radius:8px;height:40px;padding:0 14px;font-weight:600;font-size:14px;cursor:default}
+@media(max-width:900px){.menu{display:block}.user .nm{display:none}}
+</style>
+<header class="top">
+  <button class="menu" id="menuBtn" aria-label="Abrir menu"><i class="ti ti-menu-2"></i></button>
+  <div class="logo"><span class="mark">FT</span><div><b>FT One</b><small>Área do Cliente</small></div></div>
+  <div class="user"><span class="nm">Stella Lopes</span><span class="sair"><i class="ti ti-logout"></i>Sair</span></div>
+</header>
+
+<style>
+.shell{display:grid;grid-template-columns:268px minmax(0,1fr);min-height:calc(100vh - 72px)}
+.side{background:#0E1B33;color:#E8EDF3;padding:12px;position:sticky;top:72px;height:calc(100vh - 72px);overflow:auto}
+.side a,.side .it{display:flex;align-items:center;gap:12px;color:#E8EDF3;text-decoration:none;min-height:44px;padding:0 14px;border-radius:12px;font-size:15px}
+.side i{font-size:20px;width:20px}
+.side a:hover{background:#172A48}
+.side hr{border:0;border-top:1px solid #263C58;margin:8px 0}
+.side .sub{margin:2px 0 6px 30px;border-left:1px solid #263C58;padding-left:8px}
+.side .sub a{min-height:44px;padding-left:12px;border-radius:8px}
+.side .sub a.on{background:linear-gradient(135deg,#00ABFF,#D96FED);font-weight:600}
+.side .off{color:#7189A6;cursor:not-allowed}
+.side .it,.side a{white-space:nowrap}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:fixed;left:0;top:72px;width:280px;z-index:400;transform:translateX(-100%);transition:transform .15s ease-out}.side.open{transform:none;box-shadow:6px 0 30px rgba(7,18,33,.4)}}
+</style>
+<div class="shell">
+<nav class="side" id="side" aria-label="Menu principal">
+  <span class="it off" title="Fora do MVP · em breve"><i class="ti ti-building"></i>Minha empresa</span>
+  <hr>
+  <span class="it"><i class="ti ti-clipboard-list"></i>Inventário<i class="ti ti-chevron-up" style="margin-left:auto;font-size:16px"></i></span>
+  <div class="sub"><a href="#painel" id="nPainel">Visão geral</a><a href="#lista" id="nLista">Equipamentos</a></div>
+  <span class="it off" title="Fora do MVP · em breve"><i class="ti ti-cloud"></i>Microsoft 365</span>
+  <span class="it off" title="Fora do MVP · em breve"><i class="ti ti-device-mobile"></i>Meu equipamento</span>
+  <span class="it off" title="Fora do MVP · em breve"><i class="ti ti-lock"></i>Pessoas com acesso</span>
+  <hr>
+  <span class="it off" title="Fora do MVP · em breve"><i class="ti ti-users"></i>Meu perfil</span>
+</nav>
+
+<style>
+main{padding:28px 32px 56px}
+.in{max-width:1120px;margin:0 auto}
+.note{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;background:var(--infobg);border:1px solid light-dark(#B7DFFF,#09547D);border-radius:12px;padding:10px 16px;margin-bottom:20px;font-size:14px;line-height:21px}
+.note span{margin-right:auto}
+.note label{display:flex;align-items:center;gap:8px;font-weight:600}
+.note select{height:36px;border:1px solid var(--line2);border-radius:8px;background:var(--surf);padding:0 10px;font-size:14px}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:14px;margin-bottom:6px}
+.crumb a{font-weight:500}.crumb i{color:var(--ink2);font-size:14px}
+.ph h1{font-size:28px;line-height:34px}
+.ph p{margin:4px 0 0;color:var(--ink2);font-size:14px;line-height:21px}
+.ctx{margin:14px 0 12px;color:var(--link);font-size:14px}
+@media(max-width:600px){main{padding:20px 16px 48px}.ph h1{font-size:24px;line-height:30px}}
+</style>
+<main id="main"><div class="in">
+  <div class="note"><i class="ti ti-info-circle" style="color:var(--link);font-size:20px"></i><span>Protótipo com dados simulados. Esta é a tela que o cliente vai ver.</span><label>Visualizar como <select id="cliSel"></select></label></div>
+  <div id="app"></div>
+</div></main>
+</div>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.kpis{grid-template-columns:1fr}}
+.kpi{background:var(--surf);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh1);padding:18px 20px;text-align:left;display:flex;flex-direction:column;gap:6px}
+button.kpi{cursor:pointer;border-color:var(--line2);box-shadow:var(--sh1);transition:box-shadow .15s ease-out,border-color .15s ease-out}
+button.kpi:hover{box-shadow:var(--sh2);border-color:var(--blue)}
+.kh{display:flex;align-items:center;gap:10px;font-size:13px;line-height:18px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+.ic{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:18px;background:var(--infobg);color:var(--link);border:1px solid light-dark(#B7DFFF,#09547D)}
+.ic.w{background:var(--warnbg);color:var(--warn);border-color:light-dark(#F9D879,#593A03)}
+.ic.ok{background:var(--okbg);color:var(--ok);border-color:light-dark(#9AE7BC,#0C623B)}
+.kv{font-size:32px;line-height:36px;font-weight:650;color:var(--link);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv.w{color:var(--warn)}.kv.ok{color:var(--ok)}
+.ks{font-size:13px;line-height:18px;color:var(--ink2)}
+.ks b{color:var(--ink);font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:960px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh1);padding:20px}
+.panel h2{font-size:16px;line-height:22px;font-weight:600;margin-bottom:4px}
+.panel .meta{font-size:12px;line-height:17px;color:var(--ink2);margin-bottom:12px}
+.bar{display:grid;grid-template-columns:10em minmax(0,1fr) 3em;align-items:center;gap:12px;width:100%;background:none;border:0;padding:6px 8px;border-radius:8px;cursor:pointer;text-align:left;min-height:40px;font-size:14px}
+.bar:hover{background:var(--surf2)}.bar:hover span:first-child{color:var(--link);text-decoration:underline}
+.bar .t{height:12px;background:light-dark(#E8EDF3,#172A48);border-radius:6px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--blue);border-radius:6px;transform-origin:left;animation:grow .5s ease-out}
+.bar b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+@keyframes grow{from{transform:scaleX(0)}}
+.upd{font-size:12px;line-height:17px;color:var(--ink2);margin-top:16px}
+</style>
+
+<style>
+.tools{background:var(--surf);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh1);overflow:hidden}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto;gap:12px;padding:16px;border-bottom:1px solid var(--line)}
+.fld{position:relative}.fld i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--ink2);font-size:18px;pointer-events:none}
+.filters input,.filters select{width:100%;height:40px;background:var(--surf);border:1px solid var(--line2);border-radius:8px;padding:0 12px;font-size:16px}
+.filters input{padding-left:36px}
+.filters input:hover,.filters select:hover{border-color:var(--ink2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line2);background:var(--surf);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--surf2)}.btn:disabled{color:var(--ink2);cursor:default;background:var(--surf)}
+.btn.pri{background:#00679A;border-color:#00679A;color:#fff}.btn.pri:hover{background:#09547D}
+.ctxbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 16px;background:var(--surf2);border-bottom:1px solid var(--line);font-size:13px;line-height:18px;color:var(--ink2)}
+.ctxbar .tot{color:var(--ink);font-weight:600}
+.tag{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:8px;background:var(--infobg);color:var(--ink);font-size:12px;font-weight:500}
+.ctxbar .cp{margin-left:auto;background:none;border:0;color:var(--link);font-weight:600;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:36px}
+table{width:100%;border-collapse:collapse;font-size:13px;line-height:18px}
+th{text-align:left;font-weight:600;font-size:12px;color:var(--ink2);height:36px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--surf2);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#F2F6FC,#172A48)}
+tbody tr:hover td:first-child b{color:var(--link);text-decoration:underline}
+td b{font-weight:600}
+.s2{display:block;font-size:12px;line-height:17px;color:var(--ink2)}
+.ni{color:var(--ink2)}
+.wa{display:inline-flex;align-items:center;gap:4px;color:var(--warn);font-weight:600}
+.lo{display:inline-flex;align-items:center;gap:4px;color:var(--ink2);font-style:italic}
+.badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:8px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid var(--line)}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge.uso{background:var(--okbg);color:var(--ok);border-color:transparent}
+.badge.estoque{background:var(--infobg);color:var(--link);border-color:transparent}
+.badge.manutencao{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.badge.devolvido{color:var(--ink2)}
+.pag{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;font-size:13px;color:var(--ink2)}
+.empty{text-align:center;padding:48px 20px}
+.empty i{font-size:28px;color:var(--ink2)}
+.empty h2{font-size:16px;line-height:22px;font-weight:600;margin:8px 0 4px}
+.empty p{color:var(--ink2);font-size:14px;margin:0 0 16px}
+@media(max-width:960px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters .q{grid-column:1/-1}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:10px 16px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--ink2);font-size:12px}}
+</style>
+
+<style>
+.back{margin-bottom:16px}
+.fic{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:860px){.fic{grid-template-columns:1fr}}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px 24px;margin:12px 0 0}
+dt{font-size:13px;line-height:18px;font-weight:600;color:var(--ink2)}dd{margin:2px 0 0;font-size:15px}
+.big{font-size:32px;line-height:36px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.alertbox{display:flex;gap:10px;align-items:flex-start;background:var(--warnbg);border-radius:8px;padding:10px 12px;color:var(--warn);font-size:14px;line-height:21px;margin-top:12px}
+.alertbox i{font-size:20px}
+</style>
+
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const NI='<span class="ni">Não informado</span>';
+/* ---------- dados simulados ---------- */
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const TIPOS=[
+ {slug:'computador',nome:'Computador',w:.17,comp:1,v:[189,229],m:[['Dell','OptiPlex 7010','Core i5 13ª, 16 GB, SSD 512 GB'],['Lenovo','ThinkCentre M70q','Core i5 12ª, 8 GB, SSD 256 GB']]},
+ {slug:'notebook',nome:'Notebook',w:.27,comp:1,v:[249,319],m:[['Dell','Latitude 5440','Core i7 13ª, 16 GB, SSD 512 GB'],['Lenovo','ThinkPad E14','Ryzen 5, 16 GB, SSD 512 GB']]},
+ {slug:'monitor',nome:'Monitor',w:.25,v:[39,59],m:[['Dell','P2422H','24", Full HD, IPS'],['LG','27UL500','27", 4K']]},
+ {slug:'celular',nome:'Celular',w:.17,v:[69,89],m:[['Samsung','Galaxy A54','128 GB'],['Motorola','Edge 40','256 GB']]},
+ {slug:'impressora',nome:'Impressora',w:.05,v:[149,189],m:[['HP','LaserJet Pro M428','Multifuncional laser'],['Epson','EcoTank L6270','Jato de tinta, tanque']]},
+ {slug:'outros',nome:'Outros',w:.09,v:[15,29],m:[['Logitech','MK270','Kit teclado e mouse'],['Jabra','Evolve2 30','Headset USB'],['Dell','WD19','Dock USB-C']]}];
+const SIT=[{slug:'uso',nome:'Em uso',w:.72},{slug:'estoque',nome:'Em estoque',w:.14},{slug:'manutencao',nome:'Em manutenção',w:.07},{slug:'devolvido',nome:'Devolvido',w:.07}];
+const NOMES=['Ana','Bruno','Carla','Diego','Eduarda','Felipe','Gabriela','Henrique','Isabela','João','Larissa','Marcos','Natália','Otávio','Paula','Rafael','Sofia','Thiago','Vanessa','Wagner'];
+const SOBR=['Almeida','Barbosa','Cardoso','Duarte','Ferreira','Gomes','Lima','Martins','Nogueira','Oliveira','Pereira','Ribeiro','Santos','Teixeira','Vieira'];
+const CARGOS=['Engenheira civil','Analista financeiro','Coordenador de obras','Assistente administrativo','Arquiteta','Comprador','Técnico de segurança','Recepcionista','Gerente comercial','Analista de RH'];
+const CLIENTES=[
+ {id:'horizonte',nome:'Construtora Horizonte',razao:'Construtora Horizonte Engenharia LTDA (DEMO)',cnpj:'12.345.678/0001-90',dom:'horizonte.com.br',pre:'HZ',n:148,seed:7,un:[
+  {slug:'sao-paulo',nome:'Matriz São Paulo',w:.5,loc:['3º andar · Engenharia','2º andar · Financeiro','Térreo · Recepção','Sala de TI']},
+  {slug:'campinas',nome:'Filial Campinas',w:.2,loc:['Administrativo','Almoxarifado']},
+  {slug:'curitiba',nome:'Filial Curitiba',w:.18,loc:['Comercial','Sala de reunião']},
+  {slug:'santos',nome:'Canteiro Santos',w:.12,loc:['Contêiner escritório']}]},
+ {id:'valeverde',nome:'Clínica Vale Verde',razao:'Clínica Vale Verde Serviços Médicos LTDA (DEMO)',cnpj:'33.444.555/0001-06',dom:'valeverde.med.br',pre:'VV',n:63,seed:21,un:[
+  {slug:'centro',nome:'Unidade Centro',w:.6,loc:['Recepção','Consultórios','Administrativo']},
+  {slug:'zona-norte',nome:'Unidade Zona Norte',w:.4,loc:['Recepção','Laboratório']}]}];
+function pick(r,arr){let x=r()*arr.reduce((a,b)=>a+(b.w||1),0);for(const a of arr){x-=a.w||1;if(x<=0)return a}return arr[arr.length-1]}
+function gerar(c){
+ const r=rng(c.seed),out=[];const base=new Date(2026,11,7);
+ for(let i=0;i<c.n;i++){
+  const t=pick(r,TIPOS),s=pick(r,SIT),u=pick(r,c.un),m=t.m[Math.floor(r()*t.m.length)];
+  let resp=null;const x=r();
+  if(s.slug==='uso'){if(x<.86){const n=NOMES[Math.floor(r()*NOMES.length)],sb=SOBR[Math.floor(r()*SOBR.length)];resp={tipo:'Pessoa',nome:n+' '+sb,cargo:CARGOS[Math.floor(r()*CARGOS.length)],email:(n+'.'+sb).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()+'@'+c.dom}}else if(x<.93)resp={tipo:'Área',nome:u.slug==='santos'?'Equipe de obra':'Recepção',cargo:'Área compartilhada',email:'contato@'+c.dom}}
+  else if(s.slug==='estoque'){if(x<.85)resp={tipo:'Área',nome:'TI · Estoque',cargo:'Área',email:'ti@'+c.dom}}
+  else if(s.slug==='manutencao')resp={tipo:'Área',nome:'TI · Suporte',cargo:'Área',email:'suporte@'+c.dom};
+  else if(x<.9)resp={tipo:'Área',nome:'TI · Logística',cargo:'Área',email:'ti@'+c.dom};
+  const d=new Date(base);d.setDate(d.getDate()-Math.floor(r()*75));
+  out.push({id:c.pre.toLowerCase()+(1001+i),tipo:t,sit:s,un:u,fab:m[0],mod:r()<.04?null:m[1],esp:r()<.06?null:m[2],
+   serie:r()<.04?null:Array.from({length:8},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(r()*32)]).join(''),
+   pat:r()<.05?null:c.pre+'-'+String(2200+i*3).padStart(5,'0'),local:r()<.1?null:u.loc[Math.floor(r()*u.loc.length)],
+   resp,valor:r()<.86?t.v[0]+Math.round(r()*(t.v[1]-t.v[0])):null,upd:d})}
+ return out}
+const DB={};for(const c of CLIENTES)DB[c.id]=gerar(c);
+
+
+let cli;try{cli=localStorage.getItem('ft-cli')}catch(e){}
+if(!DB[cli])cli=CLIENTES[0].id;
+let q='',limite=25;
+const C=()=>CLIENTES.find(c=>c.id===cli),EQ=()=>DB[cli];
+const sel=$('#cliSel');sel.innerHTML=CLIENTES.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');sel.value=cli;
+sel.onchange=()=>{cli=sel.value;try{localStorage.setItem('ft-cli',cli)}catch(e){}q='';location.hash='painel';render()};
+$('#menuBtn').onclick=()=>$('#side').classList.toggle('open');
+$('#side').addEventListener('click',e=>{if(e.target.closest('a'))$('#side').classList.remove('open')});
+
+const KEYS={t:'tipo',u:'un',s:'sit',p:'pend'};
+function lerHash(){const h=location.hash.slice(1);if(h.startsWith('eq-'))return{v:'ficha',id:h.slice(3)};
+ if(h.startsWith('lista')){const f={},p=h.slice(6).split('-');let i=0;while(i<p.length){const k=p[i];if(KEYS[k]){const vals=[];i++;while(i<p.length&&!KEYS[p[i]]){vals.push(p[i]);i++}if(vals.length)f[KEYS[k]]=vals.join('-')}else i++}return{v:'lista',f}}
+ return{v:'painel'}}
+function hashLista(f){let h='lista';for(const k in KEYS){const n=KEYS[k];if(f[n])h+='-'+k+'-'+f[n]}return'#'+h}
+function filtrar(f,busca){const b=(busca||'').trim().toLowerCase();return EQ().filter(e=>
+ (!f.tipo||(f.tipo==='computadores'?e.tipo.comp:e.tipo.slug===f.tipo))&&(!f.un||e.un.slug===f.un)&&(!f.sit||e.sit.slug===f.sit)&&
+ (!f.pend||(f.pend==='semresp'?!e.resp:!e.local))&&
+ (!b||[e.fab,e.mod,e.tipo.nome,e.pat,e.serie,e.resp&&e.resp.nome].some(v=>v&&v.toLowerCase().includes(b))))}
+const crumb=(...p)=>`<nav class="crumb" aria-label="Caminho"><a href="#painel">FT One</a><i class="ti ti-chevron-right"></i><a href="#painel">Inventário</a>${p.map(x=>`<i class="ti ti-chevron-right"></i>${x}`).join('')}</nav>`;
+
+function painel(){const eq=EQ(),comp=eq.filter(e=>e.tipo.comp);
+ const emUso=comp.filter(e=>e.sit.slug==='uso').length,emEst=comp.filter(e=>e.sit.slug==='estoque').length;
+ const alug=eq.filter(e=>e.valor&&e.sit.slug!=='devolvido'),mensal=alug.reduce((a,e)=>a+e.valor,0);
+ const semResp=eq.filter(e=>!e.resp).length,semLoc=eq.filter(e=>!e.local).length;
+ const porTipo=TIPOS.map(t=>({t,n:eq.filter(e=>e.tipo===t).length})).sort((a,b)=>b.n-a.n);
+ const porUn=C().un.map(u=>({u,n:eq.filter(e=>e.un===u).length})).sort((a,b)=>b.n-a.n);
+ const mx=Math.max(...porTipo.map(x=>x.n)),mu=Math.max(...porUn.map(x=>x.n));
+ const kpi=(icon,l,v,s,h,tone='')=>`<${h?'button':'div'} class="kpi" ${h?`data-go="${h}"`:''}><div class="kh"><span class="ic ${tone}"><i class="ti ti-${icon}"></i></span>${l}</div><div class="kv ${tone}">${v}</div><div class="ks">${s}</div></${h?'button':'div'}>`;
+ return`${crumb('<span>Visão geral</span>')}
+ <div class="ph"><h1>Inventário de equipamentos</h1><p>Seus equipamentos, onde estão e quem é responsável por cada um.</p></div>
+ <div class="ctx">${esc(C().razao)} · CNPJ ${esc(C().cnpj)}</div>
+ <div class="kpis">
+  ${kpi('devices','Equipamentos',eq.length,`Todos os tipos, em ${C().un.length} unidades`,'#lista')}
+  ${kpi('device-laptop','Computadores em uso',emUso,'Desktops e notebooks em uso',hashLista({tipo:'computadores',sit:'uso'}),'ok')}
+  ${kpi('archive','Computadores em estoque',emEst,'Desktops e notebooks guardados',hashLista({tipo:'computadores',sit:'estoque'}))}
+  ${kpi('receipt','Total mensal',brl(mensal),`${alug.length} equipamentos alugados, exceto devolvidos`,'')}
+ </div>
+ <div class="kpis">
+  ${kpi('user-exclamation','Sem responsável',semResp,'Equipamentos sem pessoa ou área definida',hashLista({pend:'semresp'}),semResp?'w':'ok')}
+  ${kpi('map-pin-question','Sem localização',semLoc,'Unidade conhecida, sala ou setor não informado',hashLista({pend:'semloc'}),semLoc?'w':'ok')}
+ </div>
+ <div class="grid2">
+  <section class="panel"><h2>Quantidade por tipo</h2><div class="meta">Clique em um tipo para ver a lista</div>${porTipo.map(x=>`<button class="bar" data-go="${hashLista({tipo:x.t.slug})}"><span>${x.t.nome}</span><span class="t"><i style="width:${x.n/mx*100}%"></i></span><b>${x.n}</b></button>`).join('')}</section>
+  <section class="panel"><h2>Distribuição por unidade</h2><div class="meta">Clique em uma unidade para ver a lista</div>${porUn.map(x=>`<button class="bar" data-go="${hashLista({un:x.u.slug})}"><span>${esc(x.u.nome)}</span><span class="t"><i style="width:${x.n/mu*100}%"></i></span><b>${x.n}</b></button>`).join('')}</section>
+ </div>
+ <div class="upd">Origem: planilha do cliente (simulada) · atualizado em 07/12/2026, 10:42</div>`}
+
+function lista(f){const r=filtrar(f,q);
+ const opt=(arr,v,todos)=>`<option value="">${todos}</option>`+arr.map(o=>`<option value="${o.slug}" ${o.slug===v?'selected':''}>${esc(o.nome)}</option>`).join('');
+ const tipos=[{slug:'computadores',nome:'Computadores (todos)'},...TIPOS];
+ const tags=[f.pend==='semresp'&&'Sem responsável',f.pend==='semloc'&&'Sem localização'].filter(Boolean);
+ const ativo=f.tipo||f.un||f.sit||f.pend||q;
+ const pg=r.slice(0,limite);
+ const linhas=pg.map(e=>`<tr data-go="#eq-${e.id}" tabindex="0">
+  <td><b>${esc(e.tipo.nome)}</b><span class="s2">${esc(e.fab)} ${e.mod?esc(e.mod):''}</span></td>
+  <td class="num">${e.pat?esc(e.pat):NI}</td><td class="num">${e.serie?esc(e.serie):NI}</td>
+  <td>${e.resp?esc(e.resp.nome)+`<span class="s2">${e.resp.tipo}</span>`:'<span class="wa"><i class="ti ti-alert-triangle"></i>Sem responsável definido</span>'}</td>
+  <td>${esc(e.un.nome)}<span class="s2">${e.local?esc(e.local):'<span class="lo"><i class="ti ti-map-pin-question"></i>Localização não informada</span>'}</span></td>
+  <td><span class="badge ${e.sit.slug}">${e.sit.nome}</span></td></tr>`).join('');
+ return`${crumb('<span>Equipamentos</span>')}
+ <div class="ph"><h1>Equipamentos</h1><p>${esc(C().nome)} · busque, filtre e abra a ficha de cada equipamento.</p></div>
+ <div class="tools" style="margin-top:16px">
+ <div class="filters">
+  <div class="fld q"><i class="ti ti-search"></i><input id="fq" type="search" placeholder="Nome, patrimônio, série ou responsável" value="${esc(q)}" aria-label="Buscar equipamento"></div>
+  <select id="ft" aria-label="Tipo">${opt(tipos,f.tipo,'Todos os tipos')}</select>
+  <select id="fu" aria-label="Unidade">${opt(C().un,f.un,'Todas as unidades')}</select>
+  <select id="fs" aria-label="Situação">${opt(SIT,f.sit,'Todas as situações')}</select>
+  <button class="btn" id="fx" ${ativo?'':'disabled'}><i class="ti ti-filter-off"></i>Limpar</button>
+ </div>
+ <div class="ctxbar" aria-live="polite"><span><span class="tot num">${r.length}</span> de ${EQ().length} equipamentos</span>${tags.map(t=>`<span class="tag">${t}</span>`).join('')}<button class="cp" id="cp"><i class="ti ti-link"></i>Copiar link com filtros</button></div>
+ ${r.length?`<table class="stack"><thead><tr><th>Equipamento</th><th>Patrimônio</th><th>Nº de série</th><th>Responsável</th><th>Unidade / localização</th><th>Situação</th></tr></thead><tbody>${linhas}</tbody></table>
+  <div class="pag"><span class="num">1–${pg.length} de ${r.length}</span>${r.length>limite?`<button class="btn" id="mais">Mostrar mais ${Math.min(25,r.length-limite)}</button>`:''}</div>`
+ :`<div class="empty"><i class="ti ti-search-off"></i><h2>Nenhum equipamento encontrado com estes filtros</h2><p>Tente outra busca ou remova algum filtro.</p><button class="btn pri" id="fx2">Limpar filtros</button></div>`}
+ </div>`}
+
+function ficha(id){const e=EQ().find(x=>x.id===id);
+ if(!e)return`${crumb('<span>Equipamento</span>')}<button class="btn back" data-back><i class="ti ti-arrow-left"></i>Voltar para a lista</button><div class="panel empty"><i class="ti ti-lock"></i><h2>Equipamento não encontrado</h2><p>Ele não existe ou não pertence à sua empresa.</p></div>`;
+ const v=x=>x?esc(x):NI;
+ return`${crumb('<a href="'+ultimaLista+'">Equipamentos</a>',`<span>${v(e.pat)}</span>`)}
+ <button class="btn back" data-back><i class="ti ti-arrow-left"></i>Voltar para a lista</button>
+ <div class="ph"><h1>${esc(e.tipo.nome)} ${e.mod?esc(e.mod):''}</h1><p>Patrimônio ${v(e.pat)} · <span class="badge ${e.sit.slug}">${e.sit.nome}</span></p></div>
+ <div class="fic">
+  <section class="panel"><h2>Identificação</h2><dl>
+   <div><dt>Tipo</dt><dd>${e.tipo.nome}</dd></div><div><dt>Fabricante</dt><dd>${esc(e.fab)}</dd></div>
+   <div><dt>Modelo</dt><dd>${v(e.mod)}</dd></div><div><dt>Especificações</dt><dd>${v(e.esp)}</dd></div>
+   <div><dt>Patrimônio</dt><dd class="num">${v(e.pat)}</dd></div><div><dt>Número de série</dt><dd class="num">${v(e.serie)}</dd></div>
+   <div><dt>Unidade</dt><dd>${esc(e.un.nome)}</dd></div><div><dt>Localização</dt><dd>${e.local?esc(e.local):'<span class="lo"><i class="ti ti-map-pin-question"></i>Localização não informada</span>'}</dd></div>
+   <div><dt>Situação</dt><dd>${e.sit.nome}</dd></div><div><dt>Última atualização</dt><dd class="num">${e.upd.toLocaleDateString('pt-BR')}</dd></div>
+  </dl></section>
+  <div style="display:grid;gap:16px;align-content:start">
+   <section class="panel"><h2>Responsável</h2>${e.resp?`<dl><div><dt>${e.resp.tipo}</dt><dd>${esc(e.resp.nome)}</dd></div><div><dt>Cargo ou área</dt><dd>${esc(e.resp.cargo)}</dd></div><div><dt>E-mail corporativo</dt><dd style="overflow-wrap:anywhere">${esc(e.resp.email)}</dd></div></dl>`:'<div class="alertbox"><i class="ti ti-alert-triangle"></i><span><b>Sem responsável definido.</b><br>Indique uma pessoa ou área para este equipamento.</span></div>'}</section>
+   <section class="panel"><h2>Valor mensal</h2>${e.valor?`<div class="big" style="margin-top:8px">${brl(e.valor)}</div><div class="upd" style="margin-top:4px">Equipamento alugado</div>`:'<p style="margin:8px 0 0;color:var(--ink2)">Equipamento próprio, sem mensalidade.</p>'}</section>
+  </div>
+ </div>`}
+
+const app=$('#app');let ultimaLista='#lista';
+function render(){const r=lerHash();
+ $('#nPainel').classList.toggle('on',r.v==='painel');$('#nLista').classList.toggle('on',r.v!=='painel');
+ app.innerHTML=r.v==='ficha'?ficha(r.id):r.v==='lista'?lista(r.f):painel();
+ if(r.v==='lista')ligarLista(r.f)}
+function ligarLista(f){const go=()=>{limite=25;const nf={tipo:$('#ft').value,un:$('#fu').value,sit:$('#fs').value,pend:f.pend};const h=hashLista(nf);if(h!==location.hash)location.hash=h;else render()};
+ ['#ft','#fu','#fs'].forEach(s=>$(s).onchange=go);
+ const fq=$('#fq');let t;fq.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{q=fq.value;limite=25;render();const n=$('#fq');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
+ const limpar=()=>{q='';limite=25;location.hash='lista';render()};
+ $('#fx')&&($('#fx').onclick=limpar);$('#fx2')&&($('#fx2').onclick=limpar);
+ $('#mais')&&($('#mais').onclick=()=>{limite+=25;render()});
+ const cp=$('#cp');cp.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);cp.innerHTML='<i class="ti ti-check"></i>Link copiado'}catch(e){cp.innerHTML='<i class="ti ti-x"></i>Não foi possível copiar'}}}
+app.addEventListener('click',ev=>{if(ev.target.closest('[data-back]')){location.hash=ultimaLista.slice(1);return}
+ const g=ev.target.closest('[data-go]');if(g&&g.dataset.go)location.hash=g.dataset.go.slice(1)});
+app.addEventListener('keydown',ev=>{if(ev.key==='Enter'){const g=ev.target.closest('tr[data-go]');if(g)location.hash=g.dataset.go.slice(1)}});
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#lista'))ultimaLista=location.hash;render();scrollTo(0,0)});
+if(location.hash.startsWith('#lista'))ultimaLista=location.hash;
+render();
+}
+</script>
+</body>
+</html>
