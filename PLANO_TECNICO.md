@@ -26,19 +26,19 @@ Fora do MVP: histórico de responsabilidade, devoluções, integração com GLPI
 | Data de referência da planilha | 14/08 (assumido 14/08/2026, a confirmar) |
 | Chave primária | ID interno (UUID) |
 | Identificador principal | Serial, **opcional**, com unicidade condicional |
-| Banco de dados | Supabase (PostgreSQL gerenciado) |
+| Banco de dados | PostgreSQL gerenciado (Neon ou Supabase, via Marketplace da Vercel) |
 | Hospedagem | Vercel |
 
 ## 3. Stack proposta
 
 - **Framework:** Next.js (App Router) com TypeScript.
-- **Banco:** PostgreSQL no Supabase.
+- **Banco:** PostgreSQL.
 - **ORM e migrações:** Drizzle ORM com drizzle-kit.
 - **Validação:** Zod, compartilhada entre importação, formulários e API.
 - **Leitura de CSV:** biblioteca de parsing com suporte a separador `;` e a UTF-8.
 - **Interface:** Tailwind CSS com componentes acessíveis (por exemplo, shadcn/ui).
 - **Testes:** Vitest para regras e importação; Playwright para o fluxo de importação ponta a ponta.
-- **Autenticação:** login simples no início, com evolução futura para login Microsoft (ver seção 11). O MVP não deve ficar público.
+- **Autenticação:** a definir (ver seção 11). O MVP não deve ficar público.
 
 A escolha exata de bibliotecas pode mudar na implementação, mas a separação de camadas da seção 4 não muda.
 
@@ -216,18 +216,14 @@ Testes de integração: importação em transação, reimportação idempotente 
 
 Testes ponta a ponta: fluxo completo de importação pela interface.
 
-## 11. Decisões e pendências
+## 11. Decisões pendentes
 
-| # | Tema | Decisão |
-|---|---|---|
-| 1 | Autenticação | Login simples no início, com evolução futura para login Microsoft. |
-| 2 | Banco de dados | Supabase (PostgreSQL gerenciado). |
-| 3 | Data de referência | 14/08/2026 assumido. Ainda falta confirmar o ano e a origem da data. |
-| 4 | Equipamentos sem serial | Decidir depois, após analisar impressoras e periféricos. |
-| 5 | Repositório | Substituição da página "Hello World" autorizada. |
-| 6 | Limite de upload | 5 MB inicialmente, com o limite configurável. |
-
-Pendências abertas: confirmação do ano e da origem da data de referência (item 3) e a regra para equipamentos sem serial (item 4).
+1. **Autenticação:** qual método de login? Opções: Auth.js com login por e-mail, ou um provedor gerenciado (por exemplo, Clerk). Recomendação: começar com login simples restrito aos usuários da equipe, para não expor os dados.
+2. **Banco:** Neon ou Supabase? Os dois funcionam com a Vercel. Recomendação: Neon, pela simplicidade para este tamanho de dado.
+3. **Ano da data de referência:** confirmar 14/08/2026.
+4. **Chave alternativa para itens sem serial:** precisamos de uma? Só depois de ver os dados de impressoras e periféricos.
+5. **Repositório:** o repositório atual só tem uma página "Hello World" de teste. Confirmar se posso substituí-la pela estrutura acima ou se quer manter algo dela.
+6. **Limite de tamanho do upload:** 5 MB é suficiente?
 
 ## 12. Etapas de implementação
 
